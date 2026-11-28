@@ -1,0 +1,8 @@
+{% for h in hsrp %}
+interface {{ h.interface }}
+{% if h.interface_ip %} ip address {{ h.interface_ip }}{% endif %}
+ standby version 2
+ standby {{ h.group }} ip {{ h.vip }}
+ standby {{ h.group }} priority {{ h.priority }}
+{% if h.preempt %} standby {{ h.group }} preempt{% endif %}
+{% endfor %}

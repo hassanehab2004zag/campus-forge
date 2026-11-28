@@ -1,0 +1,70 @@
+# Campus Forge example intent: a small two-switch campus site.
+# Everything here runs against the mock backend (files), not real devices.
+devices:
+  - name: sw-core-01
+    host: 192.0.2.11            # TEST-NET-1 example address
+    vendor: cisco_ios
+    backend: mock
+    running_config_path: campus-data/sw-core-01-running.cfg
+  - name: sw-access-01
+    host: 192.0.2.12
+    vendor: cisco_ios
+    backend: mock
+    running_config_path: campus-data/sw-access-01-running.cfg
+
+vtp:
+  mode: server
+  domain: HQ-CAMPUS
+  version: 2
+  # password_env: VTP_PASSWORD   # name of an env var, never the password itself
+
+vlans:
+  - { id: 10, name: USERS }
+  - { id: 20, name: VOICE }
+  - { id: 30, name: SERVERS }
+  - { id: 99, name: MGMT }
+
+stp:
+  mode: rapid-pvst
+  priorities:
+    - { vlan: 10, priority: 4096 }
+    - { vlan: 20, priority: 4096 }
+  portfast_default: false
+
+access_ports:
+  - interface: GigabitEthernet1/0/1
+    vlan: 10
+    description: User PC port
+  - interface: GigabitEthernet1/0/2
+    vlan: 20
+    description: IP phone
+
+trunks:
+  - interface: GigabitEthernet1/0/48
+    allowed_vlans: 10,20,30,99
+    native_vlan: 99
+    description: Uplink to core
+
+port_channels:
+  - id: 1
+    interfaces: [GigabitEthernet1/0/45, GigabitEthernet1/0/46]
+    mode: active
+    description: LACP bundle to distro
+    trunk:
+      interface: Port-channel1
+      allowed_vlans: 10,20,30,99
+      native_vlan: 99
+
+hsrp:
+  - interface: Vlan10
+    group: 10
+    vip: 10.0.10.1
+    priority: 110
+    preempt: true
+    interface_ip: 10.0.10.2 255.255.255.0
+  - interface: Vlan20
+    group: 20
+    vip: 10.0.20.1
+    priority: 100
+    preempt: true
+    interface_ip: 10.0.20.2 255.255.255.0

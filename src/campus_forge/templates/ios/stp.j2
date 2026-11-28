@@ -1,0 +1,5 @@
+spanning-tree mode {{ stp.mode }}
+{% for p in stp.priorities %}
+spanning-tree vlan {{ p.vlan }} priority {{ p.priority }}
+{% endfor %}
+{% if stp.portfast_default %}spanning-tree portfast default{% endif %}

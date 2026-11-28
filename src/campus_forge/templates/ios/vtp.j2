@@ -1,0 +1,4 @@
+{% if vtp.domain %}vtp domain {{ vtp.domain }}{% endif %}
+vtp mode {{ vtp.mode }}
+vtp version {{ vtp.version }}
+{% if vtp_password %}vtp password {{ vtp_password }}{% endif %}

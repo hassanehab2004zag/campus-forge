@@ -1,0 +1,14 @@
+{% for pc in port_channels %}
+{% for iface in pc.interfaces %}
+interface {{ iface }}
+ channel-group {{ pc.id }} mode {{ pc.mode }}
+{% endfor %}
+interface Port-channel{{ pc.id }}
+{% if pc.description %} description {{ pc.description }}{% endif %}
+{% if pc.trunk %}
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+{% if pc.trunk.allowed_vlans != "all" %} switchport trunk allowed vlan {{ pc.trunk.allowed_vlans }}{% endif %}
+{% if pc.trunk.native_vlan %} switchport trunk native vlan {{ pc.trunk.native_vlan }}{% endif %}
+{% endif %}
+{% endfor %}

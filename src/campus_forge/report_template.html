@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}" class="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Forge | تقرير التغييرات</title>
+<style>
+  :root { --green:#16a34a; --yellow:#d97706; --red:#dc2626; --blue:#2563eb; --bg:#f8fafc; --card:#ffffff; --text:#0f172a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:1.5rem; background:#0f172a; color:#fff; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:.5rem; }
+  header h1 { margin:0; font-size:1.4rem; }
+  header p { margin:.3rem 0 0; opacity:.75; font-size:.85rem; }
+  .lang-toggle button { background:#1e293b; color:#fff; border:1px solid #475569; border-radius:8px; padding:.3rem .8rem; cursor:pointer; }
+  .lang-toggle button.active { background:var(--blue); border-color:var(--blue); }
+  html.en .l-ar { display:none; } html.ar .l-en { display:none; }
+  main { max-width:1000px; margin:0 auto; padding:1rem; }
+  .overall { text-align:center; padding:1.2rem; margin:1rem 0; background:var(--card); border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .overall .num { font-size:1.4rem; font-weight:700; }
+  .card { background:var(--card); border-radius:12px; padding:1rem; box-shadow:0 1px 3px rgba(0,0,0,.08); margin-bottom:1rem; }
+  .card h2 { margin:0 0 .4rem; font-size:1.05rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; }
+  .badge { font-size:.75rem; padding:.15rem .5rem; border-radius:999px; color:#fff; }
+  .badge.green { background:var(--green); } .badge.yellow { background:var(--yellow); }
+  .badge.red { background:var(--red); } .badge.blue { background:var(--blue); } .badge.gray { background:#64748b; }
+  .meta { font-size:.8rem; color:#64748b; }
+  pre { background:#0f172a; color:#e2e8f0; padding:.8rem; border-radius:8px; overflow-x:auto; font-size:.75rem; direction:ltr; text-align:left; max-height:320px; overflow-y:auto; }
+  .ok { color:var(--green); font-size:.9rem; }
+  .err { color:var(--red); font-size:.9rem; word-break:break-all; }
+  footer { text-align:center; font-size:.75rem; color:#64748b; padding:1.5rem; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>{{ t.title }}</h1>
+    <p>{{ t.generated }} {{ run.started_at }} - {{ mode_label }}</p>
+  </div>
+  <div class="lang-toggle">
+    <button id="btn-en" onclick="setLang('en')">EN</button>
+    <button id="btn-ar" onclick="setLang('ar')">عربي</button>
+  </div>
+</header>
+<main>
+  <section class="overall">
+    <div class="num">{{ summary }}</div>
+  </section>
+  {% for d in run.devices %}
+  <div class="card">
+    <h2>{{ d.device }} <span class="meta">{{ d.host }} ({{ d.backend }})</span>
+      <span class="badge {{ d.status | status_color }}">{{ status_label(d.status) }}</span></h2>
+    {% if d.status != 'up-to-date' %}<div class="meta">{{ d.commands }} {{ t.commands }}</div>{% endif %}
+    {% if d.backup_path %}<div class="meta">{{ t.backup }}: <code>{{ d.backup_path }}</code></div>{% endif %}
+    {% if d.error %}<div class="err">{{ t.error }}: {{ d.error }}</div>{% endif %}
+    {% if d.diff %}<h3>{{ t.diff }}</h3><pre>{{ d.diff }}</pre>{% endif %}
+    {% if d.status == 'up-to-date' %}<div class="ok">{{ t.no_changes }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</main>
+<footer>Campus Forge - <span class="l-en">{{ t.footer }}</span></footer>
+<script>
+function setLang(l) {
+  document.documentElement.className = l;
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.getElementById('btn-ar').classList.toggle('active', l === 'ar');
+  try { localStorage.setItem('cf-lang', l); } catch (e) {}
+}
+setLang((function () {
+  try { return localStorage.getItem('cf-lang') || '{{ lang }}'; } catch (e) { return '{{ lang }}'; }
+})());
+</script>
+</body>
+</html>

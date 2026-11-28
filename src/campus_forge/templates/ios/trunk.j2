@@ -1,0 +1,8 @@
+{% for t in trunks %}
+interface {{ t.interface }}
+{% if t.description %} description {{ t.description }}{% endif %}
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+{% if t.allowed_vlans != "all" %} switchport trunk allowed vlan {{ t.allowed_vlans }}{% endif %}
+{% if t.native_vlan %} switchport trunk native vlan {{ t.native_vlan }}{% endif %}
+{% endfor %}

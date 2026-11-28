@@ -1,0 +1,7 @@
+{% for ap in access_ports %}
+interface {{ ap.interface }}
+{% if ap.description %} description {{ ap.description }}{% endif %}
+ switchport mode access
+ switchport access vlan {{ ap.vlan }}
+{% if ap.portfast %} spanning-tree portfast{% endif %}
+{% endfor %}
